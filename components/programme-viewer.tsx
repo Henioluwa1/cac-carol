@@ -10,12 +10,13 @@ const navigationItems = [
   { label: 'ORDER OF PROGRAMME', page: 2 },
   { label: 'JOY FILLS OUR INMOST HEART', page: 3 },
   { label: 'MEDLEY 1', page: 4 },
-  { label: 'MEDLEY 2', page: 5 },
-  { label: 'THE KING HAS COME', page: 7 },
-  { label: 'HEAVEN SENT A SAVIOUR', page: 8 },
-  { label: 'IT CAME UPON THE MIDNIGHT CLEAR', page: 9 },
-  { label: 'CELEBRATE HIM', page: 10 },
-  { label: 'KERESIMESI ABIAGO', page: 11 },
+  { label: 'JESUS OUR CHRISTMAS HOPE', page: 6 },
+  { label: 'MEDLEY 2', page: 7 },
+  { label: 'THE KING HAS COME', page: 8 },
+  { label: 'HEAVEN SENT A SAVIOUR', page: 9 },
+  { label: 'IT CAME UPON THE MIDNIGHT CLEAR', page: 10 },
+  { label: 'CELEBRATE HIM', page: 11 },
+  { label: 'KERESIMESI ABIAGO', page: 12 },
 ]
 
 function deviceCategory() {
