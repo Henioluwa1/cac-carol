@@ -492,7 +492,8 @@ body {
   padding: 24px;
   background: rgb(35 9 13 / 34%);
   opacity: 0;
-  pointer-events: none;
+  pointer-events: auto;
+  cursor: pointer;
   backdrop-filter: blur(3px);
 }
 
@@ -576,6 +577,31 @@ body {
   color: rgb(255 249 242 / 88%);
   font-size: 14px;
   line-height: 1.55;
+}
+
+.navigation-guide__dismiss {
+  margin-top: 22px;
+  padding: 10px 20px;
+  border: 1px solid rgb(217 173 99 / 64%);
+  border-radius: 999px;
+  background: rgb(217 173 99 / 14%);
+  color: var(--programme-paper);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.navigation-guide__dismiss:hover,
+.navigation-guide__dismiss:focus-visible {
+  border-color: var(--programme-gold);
+  background: rgb(217 173 99 / 24%);
+}
+
+.navigation-guide__dismiss:focus-visible {
+  outline: 2px solid var(--programme-paper);
+  outline-offset: 3px;
 }
 
 .thank-you {

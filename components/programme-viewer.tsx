@@ -56,6 +56,10 @@ export function ProgrammeViewer() {
   const gestureActive = useRef(false)
   const suppressClick = useRef(false)
   const transitionTimer = useRef<number | null>(null)
+  const guideTimers = useRef<{ leave: number | null; remove: number | null }>({ leave: null, remove: null })
+  const dismissGuideRef = useRef<() => void>(() => {})
+  const guideStartedAt = useRef(Date.now())
+  const guideCompleted = useRef(false)
   const zoomRef = useRef(1)
   const panRef = useRef<Point>({ x: 0, y: 0 })
   const zoomEventSent = useRef(false)
@@ -164,14 +168,23 @@ export function ProgrammeViewer() {
       openedTracked.current = true
     }
 
-    const leaveTimer = window.setTimeout(() => {
+    const dismissGuide = () => {
+      if (guideCompleted.current) return
+      guideCompleted.current = true
+      if (guideTimers.current.leave !== null) window.clearTimeout(guideTimers.current.leave)
       setGuidePhase('leaving')
-      track('welcome_guide_completed', { duration_seconds: GUIDE_DURATION_MS / 1000 })
-    }, GUIDE_DURATION_MS)
-    const removeTimer = window.setTimeout(() => setGuidePhase('gone'), GUIDE_DURATION_MS + GUIDE_FADE_MS)
+      track('welcome_guide_completed', {
+        duration_seconds: Math.round((Date.now() - guideStartedAt.current) / 100) / 10,
+      })
+      guideTimers.current.remove = window.setTimeout(() => setGuidePhase('gone'), GUIDE_FADE_MS)
+    }
+
+    dismissGuideRef.current = dismissGuide
+    guideTimers.current.leave = window.setTimeout(dismissGuide, GUIDE_DURATION_MS)
     return () => {
-      window.clearTimeout(leaveTimer)
-      window.clearTimeout(removeTimer)
+      if (guideTimers.current.leave !== null) window.clearTimeout(guideTimers.current.leave)
+      if (guideTimers.current.remove !== null) window.clearTimeout(guideTimers.current.remove)
+      dismissGuideRef.current = () => {}
     }
   }, [])
 
@@ -441,7 +454,12 @@ export function ProgrammeViewer() {
       )}
 
       {guidePhase !== 'gone' && (
-        <div className={`navigation-guide navigation-guide--${guidePhase}`} role="status" aria-live="polite">
+        <div
+          className={`navigation-guide navigation-guide--${guidePhase}`}
+          role="status"
+          aria-live="polite"
+          onClick={() => dismissGuideRef.current()}
+        >
           <div className="navigation-guide__panel">
             <p className="navigation-guide__eyebrow">WELCOME!</p>
             <h1 className="navigation-guide__title">5 LESSONS OF CHRISTMAS &amp; CAROL</h1>
@@ -452,6 +470,16 @@ export function ProgrammeViewer() {
               <ArrowRight className="navigation-guide__arrow" />
             </div>
             <p className="navigation-guide__instruction">Swipe left or right to explore the programme.</p>
+            <button
+              type="button"
+              className="navigation-guide__dismiss"
+              onClick={(event) => {
+                event.stopPropagation()
+                dismissGuideRef.current()
+              }}
+            >
+              Start exploring
+            </button>
           </div>
         </div>
       )}
