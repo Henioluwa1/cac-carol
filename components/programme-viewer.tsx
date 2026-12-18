@@ -43,6 +43,7 @@ function clampPan(point: Point, scale: number): Point {
 export function ProgrammeViewer() {
   const [page, setPage] = useState(1)
   const [previousPage, setPreviousPage] = useState<number | null>(null)
+  const [readyPage, setReadyPage] = useState<number | null>(1)
   const [direction, setDirection] = useState<NavigationDirection>('next')
   const [guidePhase, setGuidePhase] = useState<GuidePhase>('visible')
   const [zoom, setZoom] = useState(1)
@@ -118,18 +119,29 @@ export function ProgrammeViewer() {
     pageStartedAt.current = Date.now()
 
     lastTap.current = null
-    setPreviousPage(page)
+    setPreviousPage(readyPage === page ? page : previousPage ?? page)
+    setReadyPage(null)
     setDirection(nextPage > page ? 'next' : 'previous')
     setPage(nextPage)
+  }, [applyZoom, page, previousPage, readyPage])
+
+  const goNext = useCallback((method: NavigationMethod) => goToPage(page + 1, method), [goToPage, page])
+  const goPrevious = useCallback((method: NavigationMethod) => goToPage(page - 1, method), [goToPage, page])
+
+  useEffect(() => {
+    if (readyPage !== page || previousPage === null) return
     if (transitionTimer.current) window.clearTimeout(transitionTimer.current)
     transitionTimer.current = window.setTimeout(() => {
       setPreviousPage(null)
       transitionTimer.current = null
     }, PAGE_TRANSITION_MS)
-  }, [applyZoom, page])
-
-  const goNext = useCallback((method: NavigationMethod) => goToPage(page + 1, method), [goToPage, page])
-  const goPrevious = useCallback((method: NavigationMethod) => goToPage(page - 1, method), [goToPage, page])
+    return () => {
+      if (transitionTimer.current) {
+        window.clearTimeout(transitionTimer.current)
+        transitionTimer.current = null
+      }
+    }
+  }, [page, previousPage, readyPage])
 
   useEffect(() => {
     const nextPage = page < TOTAL_PAGES ? new Image() : null
@@ -332,14 +344,10 @@ export function ProgrammeViewer() {
     setThankYouVisible(false)
     applyZoom(1, 'control')
     setPreviousPage(page)
+    setReadyPage(null)
     setDirection('previous')
     setPage(1)
     pageStartedAt.current = Date.now()
-    if (transitionTimer.current) window.clearTimeout(transitionTimer.current)
-    transitionTimer.current = window.setTimeout(() => {
-      setPreviousPage(null)
-      transitionTimer.current = null
-    }, PAGE_TRANSITION_MS)
   }
 
   return (
@@ -383,7 +391,7 @@ export function ProgrammeViewer() {
           {previousPage !== null && (
             <img
               key={`leaving-${previousPage}`}
-              className={`programme-page programme-page--leaving programme-page--${direction}`}
+              className={`programme-page programme-page--${readyPage === page ? 'leaving' : 'holding'} programme-page--${direction}`}
               src={imagePath(previousPage)}
               alt=""
               aria-hidden="true"
@@ -392,10 +400,11 @@ export function ProgrammeViewer() {
           )}
           <img
             key={page}
-            className={`programme-page programme-page--entering programme-page--${direction}`}
+            className={`programme-page ${readyPage === page ? `programme-page--entering programme-page--${direction}` : 'programme-page--loading'}`}
             src={imagePath(page)}
             alt={`CAC Christmas Carol Programme, page ${page} of ${TOTAL_PAGES}`}
             fetchPriority={page === 1 ? 'high' : 'auto'}
+            onLoad={() => setReadyPage(page)}
             draggable={false}
           />
         </div>

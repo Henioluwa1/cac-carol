@@ -289,6 +289,16 @@ body {
   -webkit-user-drag: none;
 }
 
+.programme-page--loading {
+  z-index: 1;
+  opacity: 0;
+}
+
+.programme-page--holding {
+  z-index: 0;
+  opacity: 1;
+}
+
 .programme-page--entering {
   z-index: 1;
   animation-duration: 460ms;
